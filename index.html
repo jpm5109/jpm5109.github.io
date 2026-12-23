@@ -23,6 +23,9 @@ const profile = {
   "bio": "For AirPulse AI, I implemented two forecasting models from scratch and compared their predictions with 123 days of observations. For VaultChat, I tried two approaches to real-time messaging, a Python terminal client and a React web app.",
   "email": "jeetprosadmandal01@gmail.com",
   "resume": "",
+  "experience": "",
+  "certifications": "",
+  "achievements": "",
   "links": [
     [
       "GitHub",
@@ -252,19 +255,26 @@ function view(title,body,label=P.name){
  if(!$('popup').open)$('popup').showModal();
  $('popup').scrollTop=0;$('close').focus({preventScroll:true});
 }
+const background={experience:'Experience',certifications:'Certifications',achievements:'Achievements'};
+function credentials(){
+ return Object.entries(background).filter(([k])=>P[k]?.trim()).map(([k,label])=>'<h3>'+label+'</h3><p style="white-space:pre-line">'+esc(P[k])+'</p>').join('');
+}
+function linkedIn(){
+ return anchor(P.links.find(([name])=>name.toLowerCase()==='linkedin')?.[1],icon('linkedin')+'LinkedIn','outline');
+}
 function show(id){
  stopRecording();if(sound&&synth){listener=null;synth.cancel();$('stage').classList.remove('talking')}
  if(id==='home'){closePanel();respond('home');return}
  if(id==='menu')view(P.name,'<p>'+esc(P.role)+'</p><p class="small">All projects</p>'+projects()+menu()+'<div class="actions">'+btn('resume',icon('file')+'Résumé','outline')+'</div>'+socials(true),'Portfolio');
  if(id==='work')view('All projects',projects()+'<div class="actions">'+anchor(P.links.find(x=>x[0].toLowerCase()==='github')?.[1],icon('github')+'More on GitHub','outline')+'</div>');
- if(id==='about')view('About me','<p>'+esc(P.about)+'</p><p>'+esc(P.bio)+'</p><div class="line"><strong>Education</strong><p>'+esc(P.education)+'</p></div><div class="actions">'+btn('work','View projects','solid')+btn('resume',icon('file')+'Résumé','outline')+'</div>');
+ if(id==='about')view('About me','<p>'+esc(P.about)+'</p><p>'+esc(P.bio)+'</p><div class="line"><strong>Education</strong><p>'+esc(P.education)+'</p></div>'+credentials()+'<div class="actions">'+linkedIn()+btn('work','View projects','solid')+btn('resume',icon('file')+'Résumé','outline')+'</div>');
  if(id==='skills')view('Tech stack',P.skills.map(([k,v])=>'<div class="line"><strong>'+esc(k)+'</strong><p>'+esc(v)+'</p></div>').join('')+'<div class="actions">'+btn('work','See the projects','solid')+'</div>');
  if(id==='contact'){
   view('Get in touch','<p>Have a project in mind or a question about my work? Send me an email or find me on LinkedIn.</p><a class="email" href="mailto:'+esc(P.email)+'">'+esc(P.email)+'</a><div class="actions"><a class="solid" href="mailto:'+esc(P.email)+'">'+icon('mail')+'Email me</a><button id="copy" class="outline">'+icon('copy')+'Copy email</button></div>'+socials(true));
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(P.email);$('copy').textContent='Email copied'}catch{const r=document.createRange();r.selectNodeContents(host.querySelector('.email'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Email selected'}};
  }
  if(id==='resume'){
-  view(P.name,'<div class="sheet"><p>'+esc(P.location)+' · '+esc(P.email)+'</p><p>'+P.links.slice(0,3).map(([k,u])=>anchor(u,esc(k))).join(' &nbsp; ')+'</p><p>'+esc(P.role)+'</p><h3>Education</h3><p>'+esc(P.education)+'</p><h3>Projects</h3>'+P.projects.map(p=>'<strong>'+anchor(p.url,esc(p.title))+'</strong><p>'+esc(p.summary)+'</p>').join('')+'<h3>Technical skills</h3>'+P.skills.map(([k,v])=>'<p><b>'+esc(k)+'</b> · '+esc(v)+'</p>').join('')+'</div><div class="actions">'+anchor(P.resume,'Open résumé','solid')+'<button class="outline" id="print">Print or save PDF</button></div>','Résumé');
+  view(P.name,'<div class="sheet"><p>'+esc(P.location)+' · '+esc(P.email)+'</p><p>'+P.links.slice(0,3).map(([k,u])=>anchor(u,esc(k))).join(' &nbsp; ')+'</p><p>'+esc(P.role)+'</p><h3>Education</h3><p>'+esc(P.education)+'</p>'+credentials()+'<h3>Projects</h3>'+P.projects.map(p=>'<strong>'+anchor(p.url,esc(p.title))+'</strong><p>'+esc(p.summary)+'</p>').join('')+'<h3>Technical skills</h3>'+P.skills.map(([k,v])=>'<p><b>'+esc(k)+'</b> · '+esc(v)+'</p>').join('')+'</div><div class="actions">'+anchor(P.resume,'Open résumé','solid')+'<button class="outline" id="print">Print or save PDF</button></div>','Résumé');
   $('print').onclick=()=>window.print()
  }
  if(/^p\d+$/.test(id)){
@@ -279,6 +289,9 @@ function topic(input,last=''){
  const has=x=>x.trim()&&(' '+q+' ').includes(' '+x.trim().toLowerCase().replace(/[^a-z0-9+#]+/g,' ')+' ');
  const match=P.projects.findIndex(p=>[p.title,...p.keywords.split(',')].some(k=>has(k)));
  if(match>=0)return 'p'+match;
+ if(/\b(certifications?|certificates?|credentials?|licenses?)\b/.test(q))return 'certifications';
+ if(/\b(achievements?|awards?|honors?|honours?)\b/.test(q))return 'achievements';
+ if(/\b(experience|internships?|employment|career|work history)\b/.test(q))return 'experience';
  if(/\b(github projects|github repos|repositories|python projects)\b/.test(q))return 'work';
  if(/\b(resume|cv|curriculum vitae|pdf)\b/.test(q))return 'resume';
  if(/\b(linkedin|linked in|email|mail|contact|hire|hiring|reach|connect|socials?|get in touch|collab\w*|available|availability|talk to|message|find you|internships?|jobs?|twitter|instagram|leetcode|git hub|x)\b/.test(q))return 'contact';
@@ -295,6 +308,10 @@ function topic(input,last=''){
  return 'unknown';
 }
 function response(key){
+ if(Object.hasOwn(background,key)){
+  if(P[key]?.trim())return [P[key].trim(),'about','See full profile'];
+  return ['For details about Jeet’s '+background[key].toLowerCase()+', '+(linkedIn()?'visit his LinkedIn profile or contact him directly.':'contact him directly.'),'contact','View contact links'];
+ }
  if(/^skill\d+$/.test(key)){
   const [name,items]=P.skills[Number(key.slice(5))];
   return [name+' · '+items+'.','skills','See all skills'];
@@ -474,16 +491,16 @@ async function copyFile(){
 function editor(){
  if(sound)setSound(false);
  const draft=JSON.parse(JSON.stringify(P));
- const fields={name:'Name',role:'Short bio',location:'Location',zone:'Time zone',email:'Email',education:'Education',about:'About me',bio:'My work',resume:'Résumé URL (optional)'};
+ const fields={name:'Name',role:'Short bio',location:'Location',zone:'Time zone',email:'Email',education:'Education',about:'About me',bio:'My work',...background,resume:'Résumé URL (optional)'};
  const pf={title:'Project name',category:'Category',summary:'Overview',detail:'What I built',stack:'Tools',url:'Project URL',demo:'Demo or related repository URL (optional)',keywords:'Extra search terms, separated by commas'};
  const field=(label,val,key,required=true)=>{
-   const area=['summary','detail','role','about','bio'].includes(key);
+   const area=key in background||['summary','detail','role','about','bio'].includes(key);
    const type=['url','demo','resume','link'].includes(key)?'url':key==='email'?'email':'text';
    const attrs=' data-field="'+key+'" '+(required?'required ':'')+(type==='url'?'pattern="https://.+" title="Use a full https:// address"':'');
    return '<label>'+esc(label)+(area?'<textarea rows="4"'+attrs+'>'+esc(val)+'</textarea>':'<input type="'+type+'"'+attrs+' value="'+esc(val)+'">')+'</label>'
  };
  view('Edit portfolio','<form id="edit" class="edit"><p>Changes stay in this tab until you download the updated site. Replace index.html in your repository to publish them.</p><details id="basic"><summary>Profile</summary>'+
- Object.entries(fields).map(([key,label])=>field(label,draft[key],key,!['resume','zone'].includes(key))).join('')+'</details>'+
+ Object.entries(fields).map(([key,label])=>field(label+(key in background?' (optional, one per line)':''),draft[key],key,!(key in background)&&!['resume','zone'].includes(key))).join('')+'</details>'+
  ['projects','skills','links'].map(k=>'<h3>'+({projects:'Projects',skills:'Skills',links:'Social links'})[k]+'</h3><div id="list-'+k+'"></div><button type="button" data-add="'+k+'" class="add">+ Add '+({projects:'project',skills:'group',links:'link'})[k]+'</button>').join('')+
  '<div class="bar"><button type="submit" class="solid" value="preview">Preview changes</button><button type="submit" class="outline" value="download">Download HTML</button></div></form>','Local draft');
  const form=$('edit');
